@@ -1,0 +1,87 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Kelloggs Muesli with 21% Fruit & Nut 750g",
+                  "brand": "Kelloggs",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 39500,
+                    "mrp": 46000,
+                    "outOfStock": false,
+                    "availableQuantity": 18
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Yoga Bar Dark Chocolate & Cranberry Muesli 400g",
+                  "brand": "Yoga Bar",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 29900,
+                    "mrp": 35000,
+                    "outOfStock": false,
+                    "availableQuantity": 16
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Bagrrys Crunchy Muesli - Fruit & Nut 400g",
+                  "brand": "Bagrrys",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 26000,
+                    "mrp": 31000,
+                    "outOfStock": false,
+                    "availableQuantity": 12
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "True Elements Crunchy Dark Chocolate Granola 400g",
+                  "brand": "True Elements",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 32500,
+                    "mrp": 37500,
+                    "outOfStock": false,
+                    "availableQuantity": 10
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

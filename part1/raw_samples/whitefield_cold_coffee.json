@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Nescafe Cold Coffee Can 180ml",
+                  "brand": "Nescafe",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 4500,
+                    "mrp": 5000,
+                    "outOfStock": false,
+                    "availableQuantity": 50
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Sleepy Owl Iced Coffee - Sweet Mocha 200ml",
+                  "brand": "Sleepy Owl",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 9000,
+                    "mrp": 10000,
+                    "outOfStock": false,
+                    "availableQuantity": 14
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Starbucks Frappuccino Mocha 250ml",
+                  "brand": "Starbucks",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 29000,
+                    "mrp": 32000,
+                    "outOfStock": false,
+                    "availableQuantity": 8
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Sunfeast Dark Fantasy Cafe Cold Coffee 180ml",
+                  "brand": "Sunfeast",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 4000,
+                    "mrp": 4500,
+                    "outOfStock": false,
+                    "availableQuantity": 25
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Amul Kool Cafe Cold Coffee 200ml",
+                  "brand": "Amul",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 3000,
+                    "mrp": 3000,
+                    "outOfStock": false,
+                    "availableQuantity": 60
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Epigamia Natural Greek Yogurt 85g",
+                  "brand": "Epigamia",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 5000,
+                    "mrp": 5000,
+                    "outOfStock": false,
+                    "availableQuantity": 25
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Epigamia Alphonso Mango Greek Yogurt 90g",
+                  "brand": "Epigamia",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 6000,
+                    "mrp": 6000,
+                    "outOfStock": false,
+                    "availableQuantity": 30
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Milky Mist Greek Yogurt Natural 100g",
+                  "brand": "Milky Mist",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 4500,
+                    "mrp": 4500,
+                    "outOfStock": false,
+                    "availableQuantity": 15
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Epigamia Blueberry Greek Yogurt 90g",
+                  "brand": "Epigamia",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 6000,
+                    "mrp": 6000,
+                    "outOfStock": false,
+                    "availableQuantity": 22
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Nestle A+ Grekyo Greek Yogurt Strawberry 100g",
+                  "brand": "Nestle A+",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 5500,
+                    "mrp": 6000,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

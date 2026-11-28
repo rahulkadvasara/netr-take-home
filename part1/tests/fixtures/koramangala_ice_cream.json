@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Amul Vanilla Magic Ice Cream Tub 1L",
+                  "brand": "Amul",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 16000,
+                    "mrp": 16000,
+                    "outOfStock": false,
+                    "availableQuantity": 15
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Baskin Robbins Mississippi Mud Ice Cream 450ml",
+                  "brand": "Baskin Robbins",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 38000,
+                    "mrp": 42000,
+                    "outOfStock": false,
+                    "availableQuantity": 8
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Kwality Walls Alphonso Mango Tub 700ml",
+                  "brand": "Kwality Walls",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 21500,
+                    "mrp": 24000,
+                    "outOfStock": false,
+                    "availableQuantity": 10
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "NOTO Low Calorie Dark Chocolate Ice Cream 125ml",
+                  "brand": "NOTO",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 9500,
+                    "mrp": 10500,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Havmor Belgian Chocolate Ice Cream Tub 1L",
+                  "brand": "Havmor",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 28000,
+                    "mrp": 31000,
+                    "outOfStock": false,
+                    "availableQuantity": 12
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

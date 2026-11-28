@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Pintola All-Natural Peanut Butter Crunchy 1kg",
+                  "brand": "Pintola",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 42500,
+                    "mrp": 49900,
+                    "outOfStock": false,
+                    "availableQuantity": 15
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "MyFitness Chocolate Peanut Butter Smooth 510g",
+                  "brand": "MyFitness",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 31900,
+                    "mrp": 34900,
+                    "outOfStock": false,
+                    "availableQuantity": 20
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Alpino Natural Peanut Butter Crunch 1kg",
+                  "brand": "Alpino",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 39900,
+                    "mrp": 44900,
+                    "outOfStock": false,
+                    "availableQuantity": 12
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Disano Peanut Butter Creamy 1kg",
+                  "brand": "Disano",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 29900,
+                    "mrp": 39900,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "The Whole Truth 100% Peanut Butter Dark Chocolate 350g",
+                  "brand": "The Whole Truth",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+                    "discountedSellingPrice": 27500,
+                    "mrp": 30000,
+                    "outOfStock": false,
+                    "availableQuantity": 18
+                  }
+                ],
+                "isSponsored": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

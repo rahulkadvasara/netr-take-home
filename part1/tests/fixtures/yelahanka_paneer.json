@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Nandini Fresh Paneer 200g",
+                  "brand": "Nandini",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 9000,
+                    "mrp": 9000,
+                    "outOfStock": false,
+                    "availableQuantity": 40
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Milky Mist Fresh Paneer 200g",
+                  "brand": "Milky Mist",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 11500,
+                    "mrp": 12000,
+                    "outOfStock": false,
+                    "availableQuantity": 30
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Amul Malai Fresh Paneer 200g",
+                  "brand": "Amul",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 9500,
+                    "mrp": 9500,
+                    "outOfStock": false,
+                    "availableQuantity": 35
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Mother Dairy Classic Paneer 200g",
+                  "brand": "Mother Dairy",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 10000,
+                    "mrp": 10500,
+                    "outOfStock": false,
+                    "availableQuantity": 20
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "iD Natural Malai Paneer 200g",
+                  "brand": "iD",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 11000,
+                    "mrp": 11500,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

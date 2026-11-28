@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Lays Indias Magic Masala Potato Chips 48g",
+                  "brand": "Lays",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 2000,
+                    "mrp": 2000,
+                    "outOfStock": false,
+                    "availableQuantity": 120
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Pringles Sour Cream & Onion 107g",
+                  "brand": "Pringles",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 12000,
+                    "mrp": 12900,
+                    "outOfStock": false,
+                    "availableQuantity": 25
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Doritos Nacho Cheese Tortilla Chips 72g",
+                  "brand": "Doritos",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 5000,
+                    "mrp": 5000,
+                    "outOfStock": false,
+                    "availableQuantity": 45
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Bingo Mad Angles Achaari Masti 66g",
+                  "brand": "Bingo",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 2000,
+                    "mrp": 2000,
+                    "outOfStock": false,
+                    "availableQuantity": 60
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Too Yumm Karare Munchy Masala 85g",
+                  "brand": "Too Yumm",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 3000,
+                    "mrp": 3000,
+                    "outOfStock": false,
+                    "availableQuantity": 30
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

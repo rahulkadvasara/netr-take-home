@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Red Bull Energy Drink 250ml",
+                  "brand": "Red Bull",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 12500,
+                    "mrp": 12500,
+                    "outOfStock": false,
+                    "availableQuantity": 60
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Monster Energy Drink Can 350ml",
+                  "brand": "Monster Energy",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 12000,
+                    "mrp": 12500,
+                    "outOfStock": false,
+                    "availableQuantity": 35
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Sting Energy Drink Can 250ml",
+                  "brand": "Sting",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 2000,
+                    "mrp": 2000,
+                    "outOfStock": false,
+                    "availableQuantity": 100
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Hell Energy Drink Classic 250ml",
+                  "brand": "Hell",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 6000,
+                    "mrp": 6500,
+                    "outOfStock": false,
+                    "availableQuantity": 20
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Ocean Fruit Water Peach & Passion Energy 500ml",
+                  "brand": "Ocean",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "d9921473-12a8-4233-b671-3c28a9b341f2",
+                    "discountedSellingPrice": 6500,
+                    "mrp": 7000,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

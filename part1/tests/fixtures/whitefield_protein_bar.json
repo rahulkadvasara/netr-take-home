@@ -1,0 +1,123 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Yoga Bar 20g Protein Bar - Chocolate Almond",
+                  "brand": "Yoga Bar",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 12000,
+                    "mrp": 14000,
+                    "outOfStock": false,
+                    "availableQuantity": 18
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "The Whole Truth - Double Cocoa Protein Bar 52g",
+                  "brand": "The Whole Truth",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 11000,
+                    "mrp": 12000,
+                    "outOfStock": false,
+                    "availableQuantity": 24
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Phab Protein Bar - Strawberries & Cream 35g",
+                  "brand": "Phab",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 9500,
+                    "mrp": 10000,
+                    "outOfStock": false,
+                    "availableQuantity": 10
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "RiteBite Max Protein Daily Choco Almond 50g",
+                  "brand": "RiteBite Max Protein",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 7500,
+                    "mrp": 8000,
+                    "outOfStock": false,
+                    "availableQuantity": 40
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "MuscleBlaze 20g Protein Bar - Choco Delight 65g",
+                  "brand": "MuscleBlaze",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 13500,
+                    "mrp": 15000,
+                    "outOfStock": false,
+                    "availableQuantity": 15
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0006",
+                  "name": "Naturell RiteBite 7-Grain Protein Bar 35g",
+                  "brand": "RiteBite",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 5000,
+                    "mrp": 5000,
+                    "outOfStock": true,
+                    "availableQuantity": 0
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

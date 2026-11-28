@@ -1,0 +1,105 @@
+{
+  "layout": [
+    {
+      "widgetId": "PRODUCT_GRID",
+      "data": {
+        "resolver": {
+          "data": {
+            "items": [
+              {
+                "product": {
+                  "id": "prod-uuid-0001",
+                  "name": "Amul 55% Rich Dark Chocolate 150g",
+                  "brand": "Amul",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 11000,
+                    "mrp": 11000,
+                    "outOfStock": false,
+                    "availableQuantity": 22
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0002",
+                  "name": "Cadbury Bournville 70% Dark Chocolate 80g",
+                  "brand": "Cadbury Bournville",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 11500,
+                    "mrp": 12000,
+                    "outOfStock": false,
+                    "availableQuantity": 30
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0003",
+                  "name": "Lindt Excellence 85% Cocoa Dark Chocolate 100g",
+                  "brand": "Lindt",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 32500,
+                    "mrp": 35000,
+                    "outOfStock": false,
+                    "availableQuantity": 5
+                  }
+                ],
+                "isSponsored": false
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0004",
+                  "name": "Paul And Mike 68% Dark Chocolate 68g",
+                  "brand": "Paul And Mike",
+                  "isSponsored": true
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 25000,
+                    "mrp": 25000,
+                    "outOfStock": false,
+                    "availableQuantity": 14
+                  }
+                ],
+                "isSponsored": true
+              },
+              {
+                "product": {
+                  "id": "prod-uuid-0005",
+                  "name": "Nestle KitKat Dark Chocolate 38g",
+                  "brand": "Nestle",
+                  "isSponsored": false
+                },
+                "storeProducts": [
+                  {
+                    "storeId": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+                    "discountedSellingPrice": 4000,
+                    "mrp": 4000,
+                    "outOfStock": false,
+                    "availableQuantity": 45
+                  }
+                ],
+                "isSponsored": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

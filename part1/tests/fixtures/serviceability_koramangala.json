@@ -1,0 +1,17 @@
+{
+  "primaryStore": {
+    "serviceable": true,
+    "storeId": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+    "etaInMinutes": 11,
+    "storeDetailedInfo": {
+      "name": "BLR-KORAMANGALA-5TH-BLOCK",
+      "city": "Bengaluru"
+    }
+  },
+  "secondaryStore": {
+    "serviceable": true,
+    "storeId": "0059ff6a-7eb0-477a-a7f5-69256f2c444b",
+    "etaInMinutes": 25
+  },
+  "timeSaved": 1781248251223
+}
