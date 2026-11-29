@@ -84,24 +84,27 @@ def parse_search_response(
     results: List[SearchResultRecord] = []
     crawl_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    for idx, item in enumerate(raw_items, start=1):
+    for idx, raw_item in enumerate(raw_items, start=1):
         try:
-            prod_info = item.get("product") or item.get("productResponse") or item
-            store_prods = item.get("storeProducts") or prod_info.get("storeProducts") or []
+            # Unpack productResponse wrapper if present
+            item_data = raw_item.get("productResponse") if isinstance(raw_item.get("productResponse"), dict) else raw_item
+            prod_info = item_data.get("product") if isinstance(item_data.get("product"), dict) else item_data
+            store_prods = item_data.get("storeProducts") or prod_info.get("storeProducts") or []
             store_prod = store_prods[0] if isinstance(store_prods, list) and store_prods else {}
 
             # 1. Product Name
             product_name = (
                 prod_info.get("name")
                 or prod_info.get("title")
-                or item.get("name")
+                or item_data.get("name")
+                or raw_item.get("name")
                 or "Unknown Product"
             ).strip()
 
             # 2. Brand
             brand_val = (
                 prod_info.get("brand")
-                or item.get("brand")
+                or item_data.get("brand")
                 or prod_info.get("brandName")
                 or ""
             )
@@ -118,11 +121,11 @@ def parse_search_response(
 
             # 3. Sponsored (strictly 'yes' or 'no')
             is_sponsored_raw = (
-                item.get("isSponsored")
-                or item.get("sponsored")
-                or item.get("isAd")
+                raw_item.get("isSponsored")
+                or item_data.get("isSponsored")
+                or raw_item.get("sponsored")
+                or raw_item.get("isAd")
                 or prod_info.get("isSponsored")
-                or item.get("ad")
                 or False
             )
             sponsored = "yes" if bool(is_sponsored_raw) else "no"
@@ -130,21 +133,19 @@ def parse_search_response(
             # 4. Price (paise vs rupees conversion)
             # In Zepto API, discountedSellingPrice / mrp are integers in paise (e.g. 5000 = Rs 50.0)
             raw_price = (
-                store_prod.get("discountedSellingPrice")
+                item_data.get("discountedSellingPrice")
+                or store_prod.get("discountedSellingPrice")
+                or item_data.get("sellingPrice")
                 or store_prod.get("sellingPrice")
+                or item_data.get("mrp")
                 or store_prod.get("mrp")
-                or item.get("discountedSellingPrice")
-                or item.get("sellingPrice")
-                or item.get("price")
+                or item_data.get("price")
                 or prod_info.get("price")
                 or 0
             )
             try:
                 price_float = float(raw_price)
-                # If price is suspiciously high (>= 1000 paise for everyday groceries, e.g. 4500 paise = Rs 45)
-                # Zepto API standard is paise for all price integers
                 if price_float > 0 and price_float >= 100 and price_float == int(price_float):
-                    # Check if it's paise
                     price_in_rs = round(price_float / 100.0, 2)
                 else:
                     price_in_rs = round(price_float, 2)
@@ -152,13 +153,15 @@ def parse_search_response(
                 price_in_rs = 0.0
 
             # 5. In Stock (normalized to 'yes' / 'no')
-            out_of_stock = store_prod.get("outOfStock")
+            out_of_stock = item_data.get("outOfStock")
             if out_of_stock is None:
-                out_of_stock = item.get("outOfStock")
+                out_of_stock = store_prod.get("outOfStock")
+            if out_of_stock is None:
+                out_of_stock = raw_item.get("outOfStock")
             if out_of_stock is not None:
                 in_stock = "no" if bool(out_of_stock) else "yes"
             else:
-                is_available = store_prod.get("isAvailable", item.get("isAvailable"))
+                is_available = item_data.get("isAvailable", store_prod.get("isAvailable"))
                 if is_available is not None:
                     in_stock = "yes" if bool(is_available) else "no"
                 else:
@@ -166,11 +169,12 @@ def parse_search_response(
 
             # 6. Units Available (None if absent, never fabricated)
             units_raw = (
-                store_prod.get("availableQuantity")
+                item_data.get("availableQuantity")
+                or store_prod.get("availableQuantity")
+                or item_data.get("maxAllowedQuantity")
                 or store_prod.get("maxAllowedQuantity")
-                or store_prod.get("inventory")
-                or item.get("availableQuantity")
-                or item.get("stockCount")
+                or item_data.get("inventory")
+                or raw_item.get("stockCount")
             )
             units_available: Optional[int] = None
             if units_raw is not None and str(units_raw).strip() != "":

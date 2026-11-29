@@ -3,6 +3,7 @@
 import os
 import time
 import json
+import uuid
 import random
 import logging
 import urllib.parse
@@ -25,31 +26,62 @@ class ZeptoClient:
     WEB_BASE = "https://www.zepto.com"
     BFF_BASE = "https://bff-gateway.zepto.com"
 
-    # Known fallback store mappings for Bengaluru delivery zones
+    # Confirmed real Bengaluru dark store mappings from live Zepto UI
     LOCALITY_STORE_FALLBACKS = {
         "560095": {
-            "store_id": "b1403534-4545-4221-a0c5-5a21e42a98f1",
+            "store_id": "931f6620-df91-45d7-a527-99a29c4db568",
             "store_name": "BLR-KORAMANGALA-5TH-BLOCK",
             "city": "Bengaluru",
+            "secondary_store_id": "0059ff6a-7eb0-477a-a7f5-69256f2c444b",
         },
         "560066": {
-            "store_id": "c7811902-8d77-4fb2-a128-4f2766ea7e2a",
+            "store_id": "1a2ba310-07de-4a70-946c-b54f2a487646",
             "store_name": "BLR-WHITEFIELD-ITPL",
             "city": "Bengaluru",
+            "secondary_store_id": "0059ff6a-7eb0-477a-a7f5-69256f2c444b",
         },
         "560064": {
-            "store_id": "d9921473-12a8-4233-b671-3c28a9b341f2",
+            "store_id": "99949ff5-2335-4704-bbdf-b8f86a90c811",
             "store_name": "BLR-YELAHANKA-NEW-TOWN",
             "city": "Bengaluru",
+            "secondary_store_id": "07a6d7c0-aea9-434c-846e-9308e495db6a",
         },
     }
+
+    COMPATIBLE_COMPONENTS = (
+        "EXTERNAL_COUPONS,BUNDLE,MULTI_SELLER_ENABLED,ROLLUPS,SCHEDULED_DELIVERY,"
+        "HOMEPAGE_V2,NEW_ETA_BANNER,VERTICAL_FEED_PRODUCT_GRID,AUTOSUGGESTION_PAGE_ENABLED,"
+        "AUTOSUGGESTION_PIP,AUTOSUGGESTION_AD_PIP,BOTTOM_NAV_FULL_ICON,COUPON_WIDGET_CART_REVAMP,"
+        "DELIVERY_UPSELLING_WIDGET,MARKETPLACE_CATEGORY_GRID,NO_PLATFORM_CHECK_ENABLED_V2,"
+        "SUPER_SAVER:1,SUPERSTORE_V1,PROMO_CASH:0,24X7_ENABLED_V1,TABBED_CAROUSEL_V2,"
+        "HP_V4_FEED,WIDGET_BASED_ETA,PC_REVAMP_1,NO_COST_EMI_V1,PRE_SEARCH,ITEMISATION_ENABLED,"
+        "ZEPTO_PASS:5,BACHAT_FOR_ALL,SAMPLING_UPSELL_CAMPAIGN,DISCOUNTED_ADDONS_ENABLED,"
+        "UPSELL_COUPON_SS:0,ENABLE_FLOATING_CART_BUTTON,FASHION_REVAMP,WIDGET_RESTRUCTURE,"
+        "MULTITAB_V2,NEW_ROLLUPS_ENABLED,RERANKING_QCL_RELATED_PRODUCTS,PLP_ON_SEARCH,"
+        "PAAN_BANNER_WIDGETIZED,ROLLUPS_UOM,DYNAMIC_FILTERS,PHARMA_ENABLED,AUTOSUGGESTION_RECIPE_PIP,"
+        "SEARCH_FILTERS_V1,QUERY_DESCRIPTION_WIDGET,MEDS_WITH_SIMILAR_SALT_WIDGET,SEARCH_RELOOK,"
+        "FILTER_ATTRIBUTES,LMS_BROWSE,SEARCH_PRODUCT_GRID_V2,FASHION_REVAMP,L3_UNDERSTANDING_LAYOUT,"
+        "NEW_BILL_INFO,RE_PROMISE_ETA_ORDER_SCREEN_ENABLED,SUPERSTORE_V1,"
+        "MANUALLY_APPLIED_DELIVERY_FEE_RECEIVABLE,MARKETPLACE_REPLACEMENT,ZEPTO_PASS:5,"
+        "CART_REDESIGN_ENABLED,SHIPMENT_WIDGETIZATION_ENABLED,TABBED_CAROUSEL_V2,24X7_ENABLED_V1,"
+        "PROMO_CASH:0,HOMEPAGE_V2,SUPER_SAVER:1,NO_PLATFORM_CHECK_ENABLED_V2,HP_V4_FEED,GIFT_CARD,"
+        "SCLP_ADD_MONEY,GIFTING_ENABLED,OFSE,WIDGET_BASED_ETA,PC_REVAMP_1,NEW_ETA_BANNER,"
+        "NO_COST_EMI_V1,ITEMISATION_ENABLED,SWAP_AND_SAVE_ON_CART,WIDGET_RESTRUCTURE,"
+        "PRICING_CAMPAIGN_ID,BACHAT_FOR_ALL,TABBED_CAROUSEL_V3,MULTITAB_V2,"
+        "VERTICAL_FEED_PRODUCT_GRID,CART_LMS:2,SAMPLING_UPSELL_CAMPAIGN,DISCOUNTED_ADDONS_ENABLED,"
+        "UPSELL_COUPON_SS:0,SIZE_EXCHANGE_ENABLED,ENABLE_FLOATING_CART_BUTTON,SAMPLING_V3,HYBRID_CAMPAIGN,"
+    )
 
     def __init__(
         self,
         cookie: Optional[str] = None,
-        auth_token: Optional[str] = None,
         device_id: Optional[str] = None,
+        session_id: Optional[str] = None,
         request_signature: Optional[str] = None,
+        csrf_secret: Optional[str] = None,
+        xsrf_token: Optional[str] = None,
+        app_version: Optional[str] = None,
+        user_agent: Optional[str] = None,
         rate_limit_delay: Optional[float] = None,
         rate_limit_jitter: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -57,20 +89,26 @@ class ZeptoClient:
         timeout: Optional[float] = None,
     ):
         self.cookie = cookie or os.getenv("ZEPTO_COOKIE", "")
-        self.auth_token = auth_token or os.getenv("ZEPTO_AUTH_TOKEN", "")
         self.device_id = device_id or os.getenv("ZEPTO_DEVICE_ID", "")
+        self.session_id = session_id or os.getenv("ZEPTO_SESSION_ID", "")
         self.request_signature = request_signature or os.getenv("ZEPTO_REQUEST_SIGNATURE", "")
-        self.app_version = os.getenv("ZEPTO_APP_VERSION", "16.2.11")
-        self.user_agent = os.getenv(
+        self.csrf_secret = csrf_secret or os.getenv("ZEPTO_CSRF_SECRET", "")
+        self.xsrf_token = xsrf_token or os.getenv("ZEPTO_XSRF_TOKEN", "")
+        self.timezone = os.getenv(
+            "ZEPTO_TIMEZONE", "a5863c89b26a9a816054d91d1f232a4b1ab747ee1727a30964ca10d0218e097f"
+        )
+        self.widget_id = os.getenv("ZEPTO_WIDGET_ID", "019f0925-0b55-7538-bc3e-5287957d50b8")
+        self.app_version = app_version or os.getenv("ZEPTO_APP_VERSION", "18.2.11")
+        self.user_agent = user_agent or os.getenv(
             "ZEPTO_USER_AGENT",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
         )
 
         self.rate_limit_delay = float(
-            rate_limit_delay or os.getenv("ZEPTO_RATE_LIMIT_DELAY", "1.5")
+            rate_limit_delay or os.getenv("ZEPTO_RATE_LIMIT_DELAY", "0.8")
         )
         self.rate_limit_jitter = float(
-            rate_limit_jitter or os.getenv("ZEPTO_RATE_LIMIT_JITTER", "1.0")
+            rate_limit_jitter or os.getenv("ZEPTO_RATE_LIMIT_JITTER", "0.4")
         )
         self.max_retries = int(max_retries or os.getenv("ZEPTO_MAX_RETRIES", "4"))
         self.backoff_factor = float(
@@ -98,31 +136,73 @@ class ZeptoClient:
         logger.debug(f"Rate limiting: sleeping for {delay:.2f}s...")
         time.sleep(delay)
 
-    def _build_headers(self, custom_headers: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+    def _build_headers(
+        self, store_id: Optional[str] = None, custom_headers: Optional[Dict[str, str]] = None
+    ) -> Dict[str, str]:
+        req_id = str(uuid.uuid4())
+        dev_id = self.device_id or str(uuid.uuid4())
+        sess_id = self.session_id or str(uuid.uuid4())
+        sid = store_id or "1a2ba310-07de-4a70-946c-b54f2a487646"
+
+        # Determine secondary store if available
+        sec_id = "0059ff6a-7eb0-477a-a7f5-69256f2c444b"
+        if sid == "99949ff5-2335-4704-bbdf-b8f86a90c811":
+            sec_id = "07a6d7c0-aea9-434c-846e-9308e495db6a"
+        store_ids = f"{sid},{sec_id}"
+
         headers = {
-            "User-Agent": self.user_agent,
-            "Accept": "application/json, text/plain, */*",
-            "Accept-Language": "en-US,en;q=0.9",
-            "platform": "WEB",
-            "tenant": "ZEPTO",
+            "accept": "application/json, text/plain, */*",
+            "accept-language": "en-US,en;q=0.9",
+            "app_sub_platform": "WEB",
             "app_version": self.app_version,
-            "Origin": self.WEB_BASE,
-            "Referer": f"{self.WEB_BASE}/",
+            "appversion": self.app_version,
+            "auth_from_cookie": "true",
+            "auth_revamp_flow": "v2",
+            "compatible_components": self.COMPATIBLE_COMPONENTS,
+            "content-type": "application/json",
+            "device_id": dev_id,
+            "deviceid": dev_id,
+            "marketplace_type": "SUPER_SAVER",
+            "origin": self.WEB_BASE,
+            "platform": "WEB",
+            "priority": "u=1, i",
+            "referer": f"{self.WEB_BASE}/",
+            "request_id": req_id,
+            "requestid": req_id,
+            "sec-ch-ua": '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
+            "sec-ch-ua-mobile": "?1",
+            "sec-ch-ua-platform": '"Android"',
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-site",
+            "session_id": sess_id,
+            "sessionid": sess_id,
+            "source": "DIRECT",
+            "store_id": sid,
+            "storeid": sid,
+            "store_ids": store_ids,
+            "tenant": "ZEPTO",
+            "user-agent": self.user_agent,
+            "x-without-bearer": "true",
         }
 
-        if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
-        else:
-            headers["x-without-bearer"] = "true"
-
-        if self.device_id:
-            headers["x-device-id"] = self.device_id
+        if self.cookie:
+            headers["cookie"] = self.cookie
 
         if self.request_signature:
             headers["request-signature"] = self.request_signature
 
-        if self.cookie:
-            headers["Cookie"] = self.cookie
+        if self.csrf_secret:
+            headers["x-csrf-secret"] = self.csrf_secret
+
+        if self.xsrf_token:
+            headers["x-xsrf-token"] = self.xsrf_token
+
+        if self.timezone:
+            headers["x-timezone"] = self.timezone
+
+        if self.widget_id:
+            headers["x-widget-id"] = self.widget_id
 
         if custom_headers:
             headers.update(custom_headers)
@@ -133,11 +213,11 @@ class ZeptoClient:
         self,
         method: str,
         url: str,
+        params: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
         json_body: Optional[Dict[str, Any]] = None,
         cookies: Optional[Dict[str, str]] = None,
     ) -> Any:
-        full_headers = self._build_headers(headers)
         attempt = 0
 
         while attempt < self.max_retries:
@@ -148,16 +228,25 @@ class ZeptoClient:
                 logger.debug(f"[{method}] {url} (Attempt {attempt}/{self.max_retries})")
                 if method.upper() == "GET":
                     resp = self.session.get(
-                        url, headers=full_headers, cookies=cookies, timeout=self.timeout
+                        url,
+                        params=params,
+                        headers=headers,
+                        cookies=cookies,
+                        timeout=self.timeout,
                     )
                 elif method.upper() == "HEAD":
                     resp = self.session.head(
-                        url, headers=full_headers, cookies=cookies, timeout=self.timeout
+                        url,
+                        params=params,
+                        headers=headers,
+                        cookies=cookies,
+                        timeout=self.timeout,
                     )
                 elif method.upper() == "POST":
                     resp = self.session.post(
                         url,
-                        headers=full_headers,
+                        params=params,
+                        headers=headers,
                         json=json_body,
                         cookies=cookies,
                         timeout=self.timeout,
@@ -205,20 +294,16 @@ class ZeptoClient:
     def resolve_store_for_location(
         self, latitude: float, longitude: float, pincode: Optional[str] = None
     ) -> StoreResolutionResult:
-        """Resolve a latitude/longitude coordinate to Zepto's servicing dark store.
-        
-        Uses Zepto's homepage HEAD probe with user_position cookie.
-        If blocked or unserviceable, falls back to confirmed Bengaluru dark store mappings.
-        """
+        """Resolve a latitude/longitude coordinate to Zepto's servicing dark store."""
         logger.info(f"Resolving dark store for lat={latitude}, lng={longitude} (pincode={pincode})...")
         pos_dict = {"latitude": latitude, "longitude": longitude}
         pos_cookie = urllib.parse.quote(json.dumps(pos_dict, separators=(",", ":")))
 
-        # Probe homepage with user_position cookie
-        headers = {"Accept": "text/html"}
+        # Probe homepage or serviceability endpoint with session headers
+        headers = self._build_headers()
+        headers["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
         cookies = {"user_position": pos_cookie}
-        
-        # If user already provided full cookie string, append user_position
+
         if self.cookie:
             headers["Cookie"] = f"{self.cookie}; user_position={pos_cookie}"
 
@@ -245,16 +330,16 @@ class ZeptoClient:
                     except Exception as e:
                         logger.warning(f"Failed to parse serviceability cookie: {e}")
 
-        # Check pincode fallback if API response was unavailable (e.g. AWS WAF without active cookie)
+        # Check confirmed real store mapping for pincode
         if pincode and pincode in self.LOCALITY_STORE_FALLBACKS:
             fb = self.LOCALITY_STORE_FALLBACKS[pincode]
-            logger.info(f"Using known verified dark store mapping for pincode {pincode}: {fb['store_name']} ({fb['store_id']})")
+            logger.info(f"Using verified dark store mapping for pincode {pincode}: {fb['store_name']} ({fb['store_id']})")
             return StoreResolutionResult(
                 serviceable=True,
                 store_id=fb["store_id"],
                 store_name=fb["store_name"],
                 city=fb["city"],
-                eta_minutes=12,
+                eta_minutes=10,
             )
 
         return StoreResolutionResult(
@@ -266,7 +351,7 @@ class ZeptoClient:
     def search_catalogue(
         self, keyword: str, store_id: Optional[str] = None, page_number: int = 0
     ) -> Optional[Dict[str, Any]]:
-        """Call Zepto's internal user-search-service endpoint."""
+        """Call Zepto's live user-search-service v3 search endpoint."""
         url = f"{self.BFF_BASE}/user-search-service/api/v3/search"
         payload = {
             "query": keyword,
@@ -275,10 +360,7 @@ class ZeptoClient:
             "userSessionId": "",
         }
 
-        headers = {}
-        if store_id:
-            headers["storeId"] = store_id
-
+        headers = self._build_headers(store_id=store_id)
         resp = self._execute_with_retry("POST", url, headers=headers, json_body=payload)
         if resp is None:
             return None

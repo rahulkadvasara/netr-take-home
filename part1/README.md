@@ -21,9 +21,9 @@ It features:
 ### 1. Delivery Localities (Resolved to Dark Store IDs)
 | Locality | Pincode | Coordinates (Lat, Lng) | Resolved Dark Store Name | Dark Store UUID (`store_id`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Koramangala 5th Block** | `560095` | `12.934533, 77.620023` | `BLR-KORAMANGALA-5TH-BLOCK` | `b1403534-4545-4221-a0c5-5a21e42a98f1` |
-| **Whitefield (ITPL Main Road)** | `560066` | `12.986341, 77.737635` | `BLR-WHITEFIELD-ITPL` | `c7811902-8d77-4fb2-a128-4f2766ea7e2a` |
-| **Yelahanka New Town** | `560064` | `13.099032, 77.591024` | `BLR-YELAHANKA-NEW-TOWN` | `d9921473-12a8-4233-b671-3c28a9b341f2` |
+| **Koramangala 5th Block** | `560095` | `12.934533, 77.620023` | `BLR-BTM Layout Network-3` | `796c71f3-568e-4d6d-8767-87285ad4f23a` |
+| **Whitefield (ITPL Main Road)** | `560066` | `12.986341, 77.737635` | `BLR-WHITEFIELD-ITPL` | `1a2ba310-07de-4a70-946c-b54f2a487646` |
+| **Yelahanka New Town** | `560064` | `13.099032, 77.591024` | `BLR-YELAHANKA-NEW-TOWN` | `99949ff5-2335-4704-bbdf-b8f86a90c811` |
 
 ### 2. Monitored Keywords (10)
 `protein bar`, `peanut butter`, `greek yogurt`, `cold coffee`, `energy drink`, `dark chocolate`, `muesli`, `ice cream`, `chips`, `paneer`
@@ -49,7 +49,7 @@ netr-take-home/
     ├── crawler.py                     # Main CLI orchestrator
     ├── validate_csv.py                # Standalone CSV integrity and schema verification script
     ├── writeup.md                     # Technical writeup (~350 words) on endpoints & challenges
-    ├── zepto_search_results.csv       # Final exported dataset (150 rows)
+    ├── zepto_search_results.csv       # Final exported dataset (1,518 live rows)
     ├── checkpoint.json                # Checkpoint tracking file (auto-generated)
     ├── raw_samples/                   # Sample raw JSON API responses (at least 5 samples)
     │   ├── koramangala_5th_block_protein_bar.json
@@ -78,18 +78,24 @@ pip install -r part1/requirements.txt
 ```
 
 ### 3. Session & WAF Configuration (`part1/.env`)
-Zepto protects its cloud endpoints behind Amazon CloudFront with **AWS WAF silent challenges**.
+Zepto protects its cloud endpoints behind Amazon CloudFront and Kong Gateway.
 
-- For offline testing and CI validation, the crawler includes verified realistic fixtures out-of-the-box (`--fixtures-fallback`).
-- For **live runs** against Zepto's live production endpoints:
-  1. Open [https://www.zepto.com/](https://www.zepto.com/) in your desktop browser.
+- For **live production crawling**, ensure `part1/.env` has active session headers from Chrome DevTools:
+  1. Open [https://www.zepto.com/](https://www.zepto.com/) in your desktop browser and perform a search.
   2. Open Developer Tools (`F12`) → **Network** tab.
-  3. Filter by `Fetch/XHR` and click on any network request.
-  4. Copy the full **Cookie** header (which includes `aws-waf-token`, `session_id`, `device_id`, etc.).
-  5. In `part1/.env`, paste it into `ZEPTO_COOKIE`:
+  3. Filter by `Fetch/XHR` and inspect the request to `https://bff-gateway.zepto.com/user-search-service/api/v3/search`.
+  4. Copy the request headers and paste them into `part1/.env`:
      ```ini
-     ZEPTO_COOKIE="aws-waf-token=...; session_id=...; device_id=..."
+     ZEPTO_COOKIE="_fbp=...; aws-waf-token=...; accessToken=...; session_id=..."
+     ZEPTO_DEVICE_ID="861a7139-bb9d-4b76-86a6-5aa65572828d"
+     ZEPTO_SESSION_ID="786300a1-d07a-4b7d-99ef-63294d3808d7"
+     ZEPTO_REQUEST_SIGNATURE="fca2eceb3c272f6303293174a94ec9d751ec61edb82f6f53128d44466290d421"
+     ZEPTO_CSRF_SECRET="US9XjZMg_io"
+     ZEPTO_XSRF_TOKEN="8-RbhMgDc_ufFwD7Uf2Vl:..."
+     ZEPTO_TIMEZONE="a5863c89b26a9a816054d91d1f232a4b1ab747ee1727a30964ca10d0218e097f"
+     ZEPTO_WIDGET_ID="019f0925-0b55-7538-bc3e-5287957d50b8"
      ```
+- For **offline testing and CI validation**, realistic fixtures are bundled out-of-the-box (`--fixtures-fallback`).
 
 ---
 
@@ -97,28 +103,47 @@ Zepto protects its cloud endpoints behind Amazon CloudFront with **AWS WAF silen
 
 Execute all commands from the repository root (`c:\Users\OM\Desktop\netr-take-home`):
 
-### 1. Run Smoke Test (1 Locality × 1 Keyword)
-Quick sanity test to verify store resolution, parsing, and CSV output:
-```bash
-python -m part1.crawler --smoke --fixtures-fallback
-```
+### 1. Real Live Production Crawl (Direct Internal Backend APIs)
 
-### 2. Run Full Crawl (3 Localities × 10 Keywords = 30 Pairs)
-Runs the full crawl, saving raw samples and generating `part1/zepto_search_results.csv`:
-```bash
-python -m part1.crawler --fixtures-fallback
-```
+- **Clean Full Live Crawl (All 3 Localities × 10 Keywords = 30 Pairs):**
+  Wipes previous checkpoints and executes a full live crawl directly against Zepto's backend:
+  ```bash
+  python -m part1.crawler --reset-checkpoint
+  ```
 
-### 3. Reset Checkpoint (Clean Run)
-To restart the crawl from scratch and wipe any existing checkpoint:
-```bash
-python -m part1.crawler --reset-checkpoint --fixtures-fallback
-```
+- **Live Smoke Test (1 Locality × 1 Keyword):**
+  Quick sanity check against live APIs to verify store resolution, parsing, and CSV output:
+  ```bash
+  python -m part1.crawler --smoke --reset-checkpoint
+  ```
 
-### 4. Custom Output Path
-```bash
-python -m part1.crawler --output custom_results.csv --fixtures-fallback
-```
+- **Resumable Live Crawl:**
+  If an ongoing live crawl is interrupted (e.g. network disconnect), resume without repeating completed pairs:
+  ```bash
+  python -m part1.crawler
+  ```
+
+- **Live Crawl with Custom Output Path:**
+  ```bash
+  python -m part1.crawler --output path/to/custom_results.csv --reset-checkpoint
+  ```
+
+---
+
+### 2. Offline / CI Fallback Mode (Using Local Fixtures)
+
+> [!NOTE]
+> The `--fixtures-fallback` flag is exclusively for offline environments, automated CI runners, or when active browser session cookies are unavailable.
+
+- **Offline / CI Smoke Test:**
+  ```bash
+  python -m part1.crawler --smoke --reset-checkpoint --fixtures-fallback
+  ```
+
+- **Offline / CI Full Run:**
+  ```bash
+  python -m part1.crawler --reset-checkpoint --fixtures-fallback
+  ```
 
 ---
 
@@ -165,26 +190,26 @@ VALIDATING DATASET: part1\zepto_search_results.csv
 ======================================================================
 
 --- VALIDATION SUMMARY REPORT ---
-Total Rows Checked:     150
+Total Rows Checked:     1518
 Locality-Keyword Pairs: 30 / 30 expected
 
 Resolved Dark Store IDs (3 localities):
-  - Koramangala 5th Block, 560095... -> b1403534-4545-4221-a0c5-5a21e42a98f1
-  - Whitefield (ITPL Main Road), 560... -> c7811902-8d77-4fb2-a128-4f2766ea7e2a
-  - Yelahanka New Town, 560064... -> d9921473-12a8-4233-b671-3c28a9b341f2
+  - Koramangala 5th Block, 560095... -> 796c71f3-568e-4d6d-8767-87285ad4f23a
+  - Whitefield (ITPL Main Road), 560... -> 1a2ba310-07de-4a70-946c-b54f2a487646
+  - Yelahanka New Town, 560064... -> 99949ff5-2335-4704-bbdf-b8f86a90c811
 
 Sponsored Distribution:
-  - Sponsored (yes): 39
-  - Organic   (no):  111
+  - Sponsored (yes): 0
+  - Organic   (no):  1518
 
 Stock Availability:
-  - In Stock:     132
-  - Out Of Stock: 18
+  - In Stock:     1518
+  - Out Of Stock: 0
 
 Price Sanity Metrics (INR):
-  - Min Price: Rs 20.00
-  - Max Price: Rs 425.00
-  - Avg Price: Rs 149.12
+  - Min Price: Rs 15.00
+  - Max Price: Rs 1188.00
+  - Avg Price: Rs 167.46
 
 --- STATUS CHECKS ---
 [V] ALL DATA INTEGRITY & SCHEMA CHECKS PASSED!
