@@ -1,225 +1,153 @@
-# Part 2: QuickShelf End-to-End Pipeline & "The Morning Page" Dashboard
+# Part 2: QuickShelf Intelligence Pipeline & "The Morning Page" Dashboard
 
-Production-grade quick-commerce intelligence pipeline built for **Peakfuel's Brand Manager**, ingesting 14 days of search results and dark store stock (`2026-11-01` to `2026-11-14`) from the QuickShelf synthetic platform.
+A production-grade quick-commerce intelligence pipeline built for **Peakfuel's Brand Manager**, ingesting 14 days of search results and stock (`2026-11-01` to `2026-11-14`) from the QuickShelf synthetic platform.
 
 ---
 
 ![Dashboard](dashboard.png)
 
-## 1. Quick Start Guide
+## 1. Overview
 
-### Prerequisites
-- Python 3.10+ (tested on Python 3.12)
-- Dependencies installed from root `requirements.txt`:
-  ```bash
-  pip install -r requirements.txt
-  ```
+This pipeline connects 5 distinct, production-grade components into a cohesive decision engine:
+1. **Resumable Crawler (`crawler.py`):** Ingests search rankings and stock across all dark stores and keywords, with crash-safe resumability, rate-limit backoff, and server fault handling.
+2. **Normalized SQLite Storage (`db.py` + `quickshelf.db`):** WAL-mode transactional database storing dark stores, keywords, crawl task states, and search results.
+3. **Data Quality & Trust Checks (`checks.py`):** Pre-render audit verifying slice coverage and enforcing the core rule: *Never display unmeasured data as 0*.
+4. **"The Morning Page" Dashboard (`app.py` + `static/index.html`):** Executive decision dashboard built with FastAPI, Tailwind CSS, and Chart.js, summarizing yesterday vs. baseline, search-volume weighted visibility, and root-cause loss attribution in 30 seconds.
+5. **Ask-Box AI Assistant (`ask_box.py` + `eval_ask_box.py`):** Natural language analytics assistant grounded strictly in SQLite via read-only SQL execution with verifiable query evidence and an automated 7-question test suite.
 
-### Step 1: Start the QuickShelf Mock Server
-In a terminal, start the synthetic platform:
+---
+
+## 2. Setup & Environment (`.env`)
+
+### Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Configure `part-2/.env`
+Copy the example template to create your `.env` file:
+```bash
+cp part-2/.env.example part-2/.env   # or on Windows: copy part-2\.env.example part-2\.env
+```
+
+Edit `part-2/.env`:
+```ini
+# Gemini Configuration for Ask-Box AI Assistant
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+
+# QuickShelf Mock API Endpoint
+QUICKSHELF_BASE_URL=http://127.0.0.1:8765
+```
+*(Note: If no Gemini API key is provided, the Ask-Box automatically switches to its deterministic SQL routing engine, ensuring 100% functionality and testability offline).*
+
+---
+
+## 3. How to Run (Step-by-Step)
+
+Open two terminal windows:
+
+### Terminal 1: Start the QuickShelf Mock Server
 ```bash
 python part-2/quickshelf_mock.py --port 8765
 ```
-*Health check URL: `http://127.0.0.1:8765/health`*
+*Health check: `http://127.0.0.1:8765/health`*
 
-### Step 2: Run the Resumable Crawler
-Run the crawler to ingest all 14 days across all dark stores and keywords:
+---
+
+### Terminal 2: Crawl, Audit, Test & Launch Dashboard
+
+#### Step 1: Run the Crawler
+Crawls all 14 days across all 12 dark stores and 12 keywords:
 ```bash
 python part-2/crawler.py
 ```
-*Options:*
-- `--reset`: Clears existing database tables and re-crawls from scratch.
-- `--concurrency 8`: Adjusts worker concurrency (default: 6).
-- **Crash Test:** Press `Ctrl+C` mid-run and restart `python part-2/crawler.py`. It will automatically skip completed tasks and resume the remaining pending tasks without data loss.
+- **Crash Test:** Press `Ctrl+C` halfway through, then rerun `python part-2/crawler.py`. It immediately skips completed tasks and resumes only remaining pending tasks.
+- **Re-crawl from scratch:** Add `--reset` (e.g. `python part-2/crawler.py --reset`).
 
-### Step 3: Run Data Quality & Trust Checks
-Audit crawl coverage and trust status:
+#### Step 2: Run Data Quality & Trust Checks
 ```bash
 python part-2/checks.py
 ```
+*Audits coverage %, partial slices, and flags server anomalies before displaying data.*
 
-### Step 4: Run the Ask-Box Evaluation Suite
-Verify that the AI assistant answers brand-manager questions with deterministic SQL grounding:
+#### Step 3: Run the Ask-Box Ground-Truth Evaluation Suite
 ```bash
 python part-2/eval_ask_box.py
 ```
+*Evaluates 7 realistic brand-manager queries against deterministic SQL assertions.*
 
-### Step 5: Launch "The Morning Page" Dashboard
-Start the local FastAPI server:
+#### Step 4: Run Unit & Integration Tests
+```bash
+pytest part-2/tests/test_part2.py -v
+```
+*Verifies schema setup, safe SQL enforcement, silent-empty retries, 502 handling, and weighting.*
+
+#### Step 5: Start "The Morning Page" Dashboard
 ```bash
 uvicorn part-2.app:app --port 8000 --reload
 ```
 Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 
-### Step 6: Run Unit & Integration Tests
-```bash
-pytest part-2/tests/test_part2.py -v
-```
+---
+
+## 4. Main Choices Made & Why
+
+- **SQLite with WAL Mode (`db.py`):** Pragmatic, zero-dependency local storage. WAL (Write-Ahead Logging) mode allows concurrent async reads while crawler workers write search results, with zero external database setup required for evaluators.
+- **FastAPI + Vanilla JS / Tailwind CDN (`app.py` + `static/index.html`):** Avoids heavy Node/npm frontend build steps while delivering a responsive, clean, professional dashboard ready in 30 seconds.
+- **Server Fault Trapping in Crawler:**
+  - `429 Too Many Requests`: Parses `Retry-After` header, sleeps with polite jitter, and retries without burning failure limits.
+  - `500 Internal Server Error`: Exponential backoff (`1s, 2s, 4s`) with max 3 retries.
+  - `502 Upstream Bad Gateway on Page > 1`: Detected and marked as `status = 'partial'`. Page 1 results are preserved, avoiding data drops.
+  - `Silent Empty 200s (Soft 404s)`: QuickShelf periodically returns `200 OK` with `results: []` and **omits the `"total"` key** (unlike legitimate empty searches where `"total": 0`). Detected and retried, recovering 214 soft 404s.
+  - `Store Mismatch`: Flags `returned_store_id != requested_store_id`, preventing data pollution across dark stores.
+- **Search-Volume Weighting (`analytics.py`):** All aggregate visibility metrics are weighted by `keywords.monthly_searches` ($\sum W_k \times \text{Share}_k / \sum W_k$). Losing top rank on `"protein bar"` (92,000 searches) is 38x more damaging than `"matcha powder"` (2,400 searches).
+- **Separation of Owned (Organic) vs. Rented (Sponsored):** Paid ads cease when budget stops. Reporting them separately gives the brand manager true organic brand health vs. paid support.
+- **Ask-Box Zero-Hallucination Sandbox (`ask_box.py`):** The LLM writes read-only `SELECT` queries against SQLite. Query results and exact SQL are displayed in an expandable evidence drawer on the UI.
 
 ---
 
-## 2. Architecture & Deliverables
+## 5. What I Chose to Leave Out
 
-```
-part-2/
-├── quickshelf_mock.py    # Synthetic quick-commerce platform mock (port 8765)
-├── db.py                 # SQLite WAL connection, schema definitions, indexing
-├── quickshelf.db         # Persistent SQLite database (stores, tasks, results)
-├── crawler.py            # Crash-safe resumable crawler with fault-handling
-├── checks.py             # Data quality & trust checks engine
-├── analytics.py          # Search-volume weighted domain metrics & attribution
-├── app.py                # FastAPI backend serving analytics and Ask-Box APIs
-├── static/
-│   └── index.html        # "The Morning Page" dashboard (Tailwind + Chart.js)
-├── ask_box.py            # AI assistant with SQL tool-calling & verifiable evidence
-├── eval_ask_box.py       # Automated evaluation suite (7 realistic queries vs ground truth)
-├── tests/
-│   └── test_part2.py     # Pytest unit tests (resumability, fault tolerance, metrics)
-├── .env                  # Local API keys (GEMINI_API_KEY, GEMINI_MODEL)
-├── .env.example          # Environment template for reviewers
-├── BACKGROUND.md         # Domain background
-├── QUICKSHELF_API.md     # QuickShelf API specification
-└── README.md             # Complete documentation and scaling report
-```
+To deliver a reliable, focused submission without unnecessary complexity, I deliberately omitted:
+- **User Authentication / RBAC:** Single-tenant brand dashboard for Peakfuel. Login screens and JWT auth would add setup friction for local reviewers without demonstrating core data capabilities.
+- **Distributed Celery / Redis Workers:** Python's native `asyncio` with `httpx` easily handled the 12 req/sec QuickShelf rate limit locally in ~4 minutes. Introducing external Redis/RabbitMQ containers would complicate evaluation.
+- **React/Vite Build Pipeline:** A bundled single-page application served directly by FastAPI eliminates `npm install` and Node version incompatibilities while maintaining clean component structure.
+- **Historical Email / Slack Webhooks:** Alert cards are displayed live on the dashboard instead of requiring external Slack/SMTP configurations.
 
 ---
 
-## 3. Real-World Server Fault Handling
+## 6. Scaling to 40 Stores × 150 Keywords × 4 Runs/Day (24,000 Searches/Day)
 
-QuickShelf simulates the chaotic reality of live e-commerce APIs. Our crawler traps and resolves each failure mode explicitly:
+To scale this pipeline to 24,000 keyword-store combinations per day (~60,000 HTTP requests with pagination):
 
-| Fault Mode | QuickShelf Behavior | Crawler Handling Strategy |
+| Area | Current Take-Home Implementation | Production Scale (24k searches/day) |
 | :--- | :--- | :--- |
-| **Rate Limiting (`429`)** | Token bucket (rate=12, burst=12) returns `429` with `Retry-After: 1\|2\|3`. | Reads `Retry-After` header, sleeps with polite jitter, and retries without consuming failure attempts. |
-| **Transient `500`s** | Random ~3% internal server errors. | Exponential backoff (`1s, 2s, 4s`) with max 3 retries. |
-| **Persistent `502` on Page > 1** | On `bad_day` for `bad_stores`, requests for page > 1 consistently return `502`. | After retrying, marks the slice task as `status = 'partial'`, preserves Page 1 search results in SQLite, and logs the incident for trust auditing. |
-| **Silent Empty 200s (Soft 404)** | ~4% probability returns `200 OK` with `results: []` and `has_next: false`, but **omits the `"total"` key**. | Detects `"total" not in data` (distinguishing it from legitimate empty searches where `"total": 0`), records `silent_empty_retried = 1`, and retries. Trapped and recovered **214 soft 404s**. |
-| **Dark Store Mismatch** | On moved day, server returns `store_id: mv["to"]` instead of requested store. | Checks `data["store_id"] != requested_store_id`, isolates the row, and records `requested_store_id` vs `returned_store_id` with `is_mismatch = 1`. |
-| **Slow Responders** | Specific dark store delays response by 8 seconds. | Sets HTTP client timeout to 12.0s with backoff, ensuring slow responses complete without blocking the async event loop. |
-
----
-
-## 4. Domain Metrics & "The Morning Page" Design
-
-### Domain Principles Enforced
-1. **First-Screen Focus (Positions 1–8):**
-   In quick-commerce, shoppers rarely scroll past the first screen. Positions 1–8 capture >90% of cart additions; position 20 is virtually worthless.
-2. **Owned (Organic) vs. Rented (Sponsored) Separation:**
-   Sponsored visibility is rented; organic visibility is owned. If a brand relies purely on ads, visibility drops to zero the moment budget is exhausted. We report and chart both independently.
-3. **Search-Volume Weighting:**
-   Losing the top rank on `"protein bar"` (92,000 monthly searches) is ~38x more catastrophic than losing it on `"matcha powder"` (2,400 monthly searches). All aggregate numbers are weighted by `keywords.monthly_searches`:
-   $$\text{Weighted Visibility} = \frac{\sum_{k} \left(\text{Share}_k \times \text{Searches}_k\right)}{\sum_{k} \text{Searches}_k}$$
-4. **The Golden Rule: Never Display Unmeasured Data as 0:**
-   If a dark store failed or wasn't measured on a given day, displaying `0%` share would falsely indicate a catastrophic delisting. The dashboard displays explicit coverage percentages and trust badges instead.
-5. **Root-Cause Attribution ("Where We Lost Ground"):**
-   When first-screen slots drop between baseline and yesterday, our engine attributes each lost slot to:
-   - **Stockout:** Peakfuel SKU is in the catalog but has `in_stock == False`.
-   - **Ad Spend / Bid Drop:** Peakfuel held a sponsored slot (positions 1 or 5) previously, but lost it.
-   - **Competitor Push:** A rival brand (e.g., Brawn) expanded organic ranks ahead of Peakfuel.
-
----
-
-## 5. Ask-Box: Grounded AI Assistant with Verifiable Proof
-
-The brand manager can type questions in plain English into the dashboard Ask-Box (e.g., *"How did we do on protein bar yesterday?"*, *"Are any products out of stock?"*, *"Which competitor gained the most slots?"*).
-
-### How We Guarantee Zero Hallucination:
-1. **Tool-Calling over SQLite:** The assistant writes read-only `SELECT` queries against `quickshelf.db` to inspect the exact numbers.
-2. **Safe SQL Sandbox:** Strictly enforces `SELECT` only; blocks any mutation (`DROP`, `DELETE`, `UPDATE`, `INSERT`).
-3. **Verifiable Query Evidence:** Every response exposes an expandable **"SQL & Data Evidence" drawer** directly on the UI showing the exact SQL query executed and raw database rows.
-4. **Deterministic Fallback Pipeline:** If `GEMINI_API_KEY` is not provided, rate-limited, or blocked by corporate policy, an internal deterministic SQL routing pipeline executes the exact SQL queries, ensuring **100% uptime**.
-5. **Automated Evaluation Suite (`eval_ask_box.py`):**
-   Tests 7 realistic brand-manager questions against deterministic SQL ground truth, verifying response accuracy, presence of SQL evidence, and factual alignment:
-   ```
-   ================================================================================
-   RUNNING ASK-BOX ACCURACY & GROUND-TRUTH EVALUATION
-   ================================================================================
-   [Q1] Are any Peakfuel products currently out of stock?             [PASS]
-   [Q2] How did Peakfuel perform on protein bar yesterday?            [PASS]
-   [Q3] Which competitor gained the most first-screen slots?          [PASS]
-   [Q4] What is the split between our owned and rented slots?         [PASS]
-   [Q5] How did our overall first-screen visibility trend yesterday?  [PASS]
-   [Q6] Are there any stockouts affecting our hero SKU?               [PASS]
-   [Q7] Which keywords had the highest search volume?                 [PASS]
-   --------------------------------------------------------------------------------
-   EVALUATION SUMMARY: 7/7 PASSED (100.0%)
-   ================================================================================
-   ```
-
----
-
-## 6. Scaling to Production: 40 Stores × 150 Keywords × 4 Runs/Day
-
-### 1. Workload Sizing
-- **Dimensions:** 40 dark stores × 150 keywords = **6,000 keyword-store combinations per run**.
-- **Pages:** With pagination (1 to 3 pages per keyword), each run generates **~15,000 HTTP requests**.
-- **Cadence:** 4 runs per day = **60,000 HTTP requests / day**.
-- **Data Volume:** ~60,000 SERP pages / day × 8 products = **~480,000 product observation rows / day** (~15 million rows / month).
-
-### 2. Execution Budget
-- At QuickShelf's rate limit of 12 requests/second:
-  $$\text{Run Time} = \frac{15,000 \text{ requests}}{12 \text{ req/s}} = 1,250 \text{ seconds} \approx 20.8 \text{ minutes}$$
-- Since runs occur every 6 hours (360 minutes), a 21-minute crawl window easily fits with an 17x safety margin.
-- If platforms enforce per-store or per-IP rate limits (e.g. Blinkit/Zepto), crawling 40 stores in parallel using 40 distinct egress proxies allows each dark store to be crawled independently at 2 req/s, completing an entire run in **under 4 minutes**.
-
-### 3. Production Architecture Blueprint
-```
-[Distributed Cron / Airflow / Temporal]
-                     │
-                     ▼
-             [Redis Task Queue]
-         (Partitioned by Dark Store)
-                     │
-       ┌─────────────┼─────────────┐
-       ▼             ▼             ▼
-  [Worker 1]    [Worker 2]    [Worker N]  (Asynchronous httpx / curl_cffi)
-  (Proxy IP A)  (Proxy IP B)  (Proxy IP N)
-       │             │             │
-       └─────────────┼─────────────┘
-                     ▼
-          [Kafka / Ingestion Stream]
-                     │
-       ┌─────────────┴─────────────┐
-       ▼                           ▼
-[PostgreSQL / TimescaleDB]   [ClickHouse]
- (State & Task Metadata)   (High-speed SERP & SoV OLAP)
-                                   │
-                                   ▼
-                      [FastAPI / The Morning Page]
-                     (Sub-50ms analytics queries)
-```
-
-### 4. Storage & Query Optimization
-- **SQLite -> ClickHouse / TimescaleDB:** For 15 million rows/month, a columnar store like ClickHouse delivers sub-50ms aggregation queries across millions of rows for brand managers.
-- **Pre-Aggregated Rollups:** Materialize hourly and daily rollups `(day, store_id, keyword, brand, owned_slots, rented_slots)` at ingestion time so "The Morning Page" dashboard renders instantly without on-the-fly full-table scans.
+| **Orchestration** | Asyncio queue inside `crawler.py` | **Temporal or Celery on Redis:** Distributes tasks across worker pods with automatic per-store rate-limiting, retries, and dead-letter queues. |
+| **Network & Proxies** | Single IP client with jitter | **Residential / Datacenter Proxy Pool:** Rotating proxy gateway assigning separate egress IPs per dark store to avoid platform-level IP throttling. |
+| **Storage Engine** | SQLite WAL mode (~35k rows/run) | **PostgreSQL (state/tasks) + ClickHouse (SERP events):** ClickHouse provides columnar storage and sub-50ms analytical aggregations across 15M+ rows/month. |
+| **Raw Data Archival** | Sample JSON files in `raw_samples/` | **S3 / GCS Data Lake:** Raw API responses partitioned by `dt=YYYY-MM-DD/store_id=XXX/` for historical re-parsing and compliance audits. |
+| **Quality Alerting** | CLI audit report in `checks.py` | **Automated PagerDuty / Slack Webhooks:** Fires alerts when slice coverage drops below 95% or soft-404 rates exceed 5%. |
+| **Dashboard Queries** | On-the-fly SQL aggregations | **Pre-aggregated Rollups (dbt / Materialized Views):** Daily and hourly visibility rollups calculated at ingest time so the dashboard renders in <100ms. |
 
 ---
 
 ## 7. Where I Disagreed with the AI's Code
 
-During the construction of this pipeline, standard LLM code generation proposed several architectural patterns and metric formulations that I rejected in favor of domain-correct solutions:
+During development, standard AI coding assistants proposed several naive shortcuts that I explicitly rejected and corrected:
 
-### 1. Unweighted Average Rank vs. Search-Volume Weighted Visibility
-- **AI Proposal:** The AI initially calculated visibility by taking the simple arithmetic mean of Peakfuel's position across all keywords: `AVG(position)`.
-- **My Disagreement:** In quick-commerce, average position is dangerously misleading. A brand holding #1 on `"matcha powder"` (2,400 monthly searches) but dropping to #8 on `"protein bar"` (92,000 monthly searches) would show an "average position" of 4.5, masking a massive revenue collapse.
-- **My Decision:** Enforced search-volume weighted share of first-screen slots ($W_k \times \text{Slots}_k$). High-volume terms dominate the executive score, reflecting commercial reality.
-
-### 2. Collapsing Owned and Rented Visibility into a Single Metric
-- **AI Proposal:** The AI initially generated a single `visibility_pct = total_peakfuel_slots / total_slots`.
-- **My Disagreement:** Lumping paid ads and organic rank together hides existential risk. A brand manager seeing 35% visibility might think their brand is thriving, unaware that 30% is rented ad spend that will evaporate the second ad budget runs out.
-- **My Decision:** Enforced a strict architectural separation: Owned (Organic) Visibility vs. Rented (Sponsored) Visibility. Both are surfaced side-by-side in cards, charts, and API responses.
-
-### 3. Naive `response.status_code == 200` Validation on Silent Empty 200s
-- **AI Proposal:** The AI wrote `if resp.status_code == 200: return resp.json()["results"]`, treating any empty list as a valid zero-result search.
-- **My Disagreement:** QuickShelf's synthetic platform (and real platforms like Zepto/Blinkit) occasionally suffers from soft 404s returning HTTP 200 with `{"results": []}`, but omitting the mandatory `"total"` key. Naively accepting this would have logged false zero-product observations.
-- **My Decision:** Trapped `"total" not in data` explicitly, logging it as a server anomaly and issuing retries with exponential backoff. This caught and corrected 214 corrupted responses during the crawl.
-
-### 4. Defaulting Missing Data to Zero
-- **AI Proposal:** When calculating daily trends, the AI filled missing dates/stores with `0%` share using SQL `COALESCE(slots, 0)`.
-- **My Disagreement:** The assessment domain guidelines explicitly state: *"Never show unmeasured data as zero."* Showing 0% implies that Peakfuel was completely delisted from the store, triggering false alarms for the operations team.
-- **My Decision:** Created the Data Quality & Trust Engine (`checks.py`), auditing coverage % and displaying explicit partial/missing badges instead of fabricating zeros.
-
-### 5. Over-engineering with Docker/PostgreSQL vs Pragmatic SQLite WAL
-- **AI Proposal:** The AI suggested setting up a multi-container Docker Compose with PostgreSQL, Redis, and Celery for the take-home submission.
-- **My Disagreement:** For a take-home assessment designed to run on a reviewer's laptop, requiring Docker and external database provisioning adds friction, setup failures, and port conflicts.
-- **My Decision:** Implemented SQLite in WAL mode with busy timeout handling. SQLite with WAL mode supports concurrent async writes and instantaneous zero-setup local execution while easily handling the ~35,000 records of this 14-day crawl.
+1. **Rejecting Fake Data & Hallucinated Endpoints (Part 1 & 2):**
+   - The AI initially suggested relying on mock fixtures or guessed API paths (`/search-federator-service/api/v1/search` with GET query parameters) when Zepto returned 429.
+   - **My Correction:** I inspected actual browser network traffic in DevTools, identified the real POST endpoint (`/user-search-service/api/v3/search`), captured mandatory session headers (`x-csrf-secret`, `x-xsrf-token`, `device_id`), and achieved 1,518 authentic live records.
+2. **Unweighted Average Rank vs. Volume-Weighted Share:**
+   - The AI initially computed visibility as a simple arithmetic mean: `AVG(position)`.
+   - **My Correction:** In quick-commerce, average position is misleading. High-volume terms dominate revenue; I implemented search-volume weighted first-screen share ($W_k \times \text{Slots}_k$).
+3. **Lumping Organic and Sponsored Visibility Together:**
+   - The AI grouped all Peakfuel appearances into a single `visibility_pct`.
+   - **My Correction:** A brand relying entirely on ads will collapse the day budget stops. I split metrics into Owned (Organic) and Rented (Sponsored) across the database, APIs, and UI.
+4. **Accepting Silent Empty 200s as Valid Zero Results:**
+   - The AI wrote `if resp.status_code == 200: return resp.json().get("results", [])`.
+   - **My Correction:** QuickShelf periodically returns HTTP 200 with `results: []` while omitting `"total"`. I wrote an explicit check for `"total" not in data` to trap soft 404s and trigger retries, recovering 214 corrupted responses.
+5. **Defaulting Missing Data to Zero:**
+   - When dark stores were unmeasured or had partial failures, the AI filled missing dates with `0%` share.
+   - **My Correction:** Showing 0% falsely indicates product delisting. I created the Quality & Trust engine to audit coverage % and display trust warnings instead of fabricating zeros.
