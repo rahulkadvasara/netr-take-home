@@ -65,6 +65,7 @@ venv.bak/
 *.env.*
 !.env.example
 !part1/.env.example
+!part-2/.env.example
 
 # Temporary / Checkpoint files
 *.tmp

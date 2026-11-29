@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peakfuel — The Morning Page</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .badge-organic { background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-sponsored { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-stockout { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-competitor { background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="h-9 w-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-sm">P</div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">Peakfuel <span class="text-slate-400 font-normal text-xs ml-1">QuickShelf Intelligence</span></h1>
+          <p class="text-xs text-slate-500 font-medium">The Morning Page — Daily Decision Dashboard</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span id="nav-date" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">Loading date...</span>
+        <div id="trust-badge" class="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+          <span class="w-2 h-2 mr-1.5 rounded-full bg-slate-400"></span> Auditing Data...
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- DATA TRUST & COVERAGE BANNER -->
+    <div id="trust-banner" class="rounded-xl border p-4 bg-white shadow-sm transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start space-x-3">
+          <div id="trust-icon" class="p-2 rounded-lg bg-emerald-100 text-emerald-700 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 id="trust-title" class="text-sm font-bold text-slate-900">Data Coverage & Quality Audit</h2>
+              <span id="coverage-pill" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">100% Coverage</span>
+            </div>
+            <p id="trust-summary" class="text-xs text-slate-600 mt-0.5">Loading data quality report...</p>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-medium sm:text-right flex sm:flex-col justify-between items-center sm:items-end">
+          <span class="text-slate-400 uppercase tracking-wider text-[10px]">Rule Enforced</span>
+          <span class="font-semibold text-slate-700">Never display unmeasured data as 0</span>
+        </div>
+      </div>
+      <div id="trust-warnings-container" class="mt-3 pt-3 border-t border-slate-100 hidden">
+        <div class="text-xs font-semibold text-amber-800 mb-1 flex items-center">
+          <svg class="w-4 h-4 mr-1 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          Coverage Notes & Server Anomaly Flags:
+        </div>
+        <ul id="trust-warnings-list" class="list-disc list-inside text-xs text-slate-600 space-y-1"></ul>
+      </div>
+    </div>
+
+    <!-- 30-SECOND MORNING BRIEF CARD -->
+    <div class="bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500 opacity-10 rounded-full blur-3xl"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center text-xs font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/20">
+            30-Second Morning Brief
+          </div>
+          <h2 id="brief-headline" class="text-2xl font-black tracking-tight leading-snug">Peakfuel Visibility Overview</h2>
+          <p id="brief-takeaway" class="text-sm text-indigo-100/90 leading-relaxed">Analyzing yesterday's first-screen share against 7-day baseline...</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 shrink-0">
+          <div class="text-center px-2">
+            <div class="text-[11px] font-medium text-indigo-200 uppercase tracking-wider">Total Share</div>
+            <div id="stat-total" class="text-2xl font-black text-white mt-0.5">--%</div>
+            <div id="stat-total-diff" class="text-[11px] font-semibold text-slate-300 mt-0.5">--</div>
+          </div>
+          <div class="text-center px-2 border-l border-white/10">
+            <div class="text-[11px] font-medium text-emerald-300 uppercase tracking-wider">Owned (Org)</div>
+            <div id="stat-org" class="text-2xl font-black text-emerald-400 mt-0.5">--%</div>
+            <div id="stat-org-diff" class="text-[11px] font-semibold text-slate-300 mt-0.5">--</div>
+          </div>
+          <div class="text-center px-2 border-l border-white/10">
+            <div class="text-[11px] font-medium text-sky-300 uppercase tracking-wider">Rented (Ads)</div>
+            <div id="stat-spons" class="text-2xl font-black text-sky-400 mt-0.5">--%</div>
+            <div id="stat-spons-diff" class="text-[11px] font-semibold text-slate-300 mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIRST SCREEN TREND & CHARTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- 14-Day Trend Chart -->
+      <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">First-Screen (Top 8) Visibility Trend</h3>
+            <p class="text-xs text-slate-500">Search-volume weighted across all tracked keywords (Nov 01 - Nov 14)</p>
+          </div>
+          <div class="flex items-center space-x-2 text-xs">
+            <span class="inline-flex items-center text-slate-600"><span class="w-3 h-3 rounded bg-emerald-500 mr-1.5"></span> Owned (Organic)</span>
+            <span class="inline-flex items-center text-slate-600 ml-2"><span class="w-3 h-3 rounded bg-sky-500 mr-1.5"></span> Rented (Sponsored)</span>
+          </div>
+        </div>
+        <div class="h-64 w-full">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Domain Principles Card -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-2">Domain Rules & Attribution</h3>
+          <div class="space-y-2.5 text-xs text-slate-600">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+              <span class="font-bold text-slate-900 block">First Screen = Positions 1 to 8</span>
+              Position 20 carries near-zero conversion value in quick-commerce.
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+              <span class="font-bold text-slate-900 block">Search-Volume Weighted</span>
+              "protein bar" (92k/mo) counts ~38x more than "matcha powder" (2.4k/mo).
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+              <span class="font-bold text-slate-900 block">Owned vs Rented Separation</span>
+              Ads cease the moment spend stops. Organic rank is true product-market fit.
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+          Source: QuickShelf Synthetic Engine
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOT CAUSE ATTRIBUTION: WHERE WE LOST GROUND -->
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Where We Lost Ground & Root Cause Attribution</h3>
+          <p class="text-xs text-slate-500">First-screen slots lost between baseline and yesterday, classified by Stockout vs Competitor Push vs Ad Bid Drop</p>
+        </div>
+        <span id="lost-ground-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0 Alerts</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-3">Keyword</th>
+              <th class="py-2.5 px-3">Dark Store & City</th>
+              <th class="py-2.5 px-3 text-center">Slots Lost</th>
+              <th class="py-2.5 px-3">Root Cause</th>
+              <th class="py-2.5 px-3">Evidence & Details</th>
+            </tr>
+          </thead>
+          <tbody id="lost-ground-tbody" class="divide-y divide-slate-100 text-slate-700">
+            <tr><td colspan="5" class="py-4 text-center text-slate-400">Loading lost ground attribution...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TWO COLUMNS: STOCKOUT ALERTS & COMPETITOR WATCH -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Stockout Alerts -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Stockout Alerts (Check Stock First!)</h3>
+            <p class="text-xs text-slate-500">Out-of-stock items cannot convert, regardless of organic rank</p>
+          </div>
+          <span id="stockout-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0 Active</span>
+        </div>
+        <div id="stockout-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-400 py-3 text-center">Loading stockout alerts...</p>
+        </div>
+      </div>
+
+      <!-- Competitor Watch -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Competitor Watch (Who Took My Slots?)</h3>
+            <p class="text-xs text-slate-500">Rivals gaining first-screen positions, cities, and timeline</p>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Competitive Surge</span>
+        </div>
+        <div id="competitor-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-400 py-3 text-center">Loading competitor movements...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASK-BOX AI ASSISTANT -->
+    <div class="bg-white rounded-xl border border-indigo-100 p-6 shadow-md space-y-4 relative">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">AI</div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Ask-Box — Brand Manager AI Assistant</h3>
+            <p class="text-xs text-slate-500">Ask natural language questions. Every answer is grounded with verifiable SQL query evidence.</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Grounded via SQL Tool Calling</span>
+      </div>
+
+      <!-- Suggested Question Chips -->
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="text-slate-400 text-xs self-center">Try asking:</span>
+        <button onclick="askQuestion('How did we do on protein bar yesterday?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">How did we do on protein bar?</button>
+        <button onclick="askQuestion('Are any Peakfuel products currently out of stock?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">Are any products out of stock?</button>
+        <button onclick="askQuestion('Which competitor gained the most first-screen slots?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">Which competitor gained the most slots?</button>
+        <button onclick="askQuestion('What is our organic vs sponsored split?')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition">Owned vs Rented split?</button>
+      </div>
+
+      <!-- Question Input -->
+      <form id="ask-form" onsubmit="handleAskSubmit(event)" class="flex gap-2">
+        <input id="ask-input" type="text" placeholder="e.g. How did Peakfuel perform on protein bar this week?"
+               class="flex-1 text-xs sm:text-sm px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        <button id="ask-btn" type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center space-x-1.5">
+          <span>Ask</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </button>
+      </form>
+
+      <!-- Answer Box -->
+      <div id="ask-response-container" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 transition-all">
+        <div class="flex items-start justify-between">
+          <div class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Grounded Answer</span>
+          </div>
+          <span id="ask-method-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-slate-500 border border-slate-200">method</span>
+        </div>
+        <p id="ask-answer-text" class="text-sm text-slate-800 leading-relaxed font-medium"></p>
+        
+        <!-- Verifiable Evidence Accordion -->
+        <details class="text-xs text-slate-600 pt-2 border-t border-slate-200">
+          <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 select-none">
+            View Executed SQL & Row Data Evidence (Proof of Zero Hallucination)
+          </summary>
+          <div class="mt-2 space-y-2">
+            <div class="p-2.5 bg-slate-900 text-emerald-400 rounded-lg font-mono text-[11px] overflow-x-auto">
+              <pre id="ask-sql-text"></pre>
+            </div>
+            <div id="ask-results-preview" class="max-h-40 overflow-y-auto text-[11px] font-mono bg-white p-2 rounded border border-slate-200">
+              <pre id="ask-json-text"></pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Frontend Logic -->
+  <script>
+    let trendChartInstance = null;
+
+    async function loadDashboard() {
+      try {
+        // 1. Data Quality & Trust Checks
+        const trustRes = await fetch('/api/trust-report');
+        const trust = await trustRes.json();
+        renderTrustBanner(trust);
+
+        // 2. Morning Brief
+        const briefRes = await fetch('/api/morning-brief');
+        const brief = await briefRes.json();
+        renderMorningBrief(brief);
+
+        // 3. First Screen Trend Chart
+        const visRes = await fetch('/api/daily-visibility');
+        const trend = await visRes.json();
+        renderTrendChart(trend);
+
+        // 4. Lost Ground Breakdown
+        const lostRes = await fetch('/api/lost-ground');
+        const lost = await lostRes.json();
+        renderLostGround(lost);
+
+        // 5. Stockout Alerts
+        const oosRes = await fetch('/api/stockouts');
+        const oos = await oosRes.json();
+        renderStockouts(oos);
+
+        // 6. Competitor Watch
+        const compRes = await fetch('/api/competitor-watch');
+        const comp = await compRes.json();
+        renderCompetitorWatch(comp);
+
+      } catch (err) {
+        console.error("Error loading dashboard data:", err);
+      }
+    }
+
+    function renderTrustBanner(trust) {
+      const banner = document.getElementById('trust-banner');
+      const badge = document.getElementById('trust-badge');
+      const title = document.getElementById('trust-title');
+      const summary = document.getElementById('trust-summary');
+      const pill = document.getElementById('coverage-pill');
+      const warningsCont = document.getElementById('trust-warnings-container');
+      const warningsList = document.getElementById('trust-warnings-list');
+
+      pill.textContent = `${trust.coverage_pct}% Slices Covered`;
+
+      if (trust.can_trust) {
+        badge.className = "inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        badge.innerHTML = `<span class="w-2 h-2 mr-1.5 rounded-full bg-emerald-500"></span> Data Trusted`;
+        title.textContent = "Data Coverage & Quality: High Trust";
+      } else {
+        badge.className = "inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+        badge.innerHTML = `<span class="w-2 h-2 mr-1.5 rounded-full bg-amber-500"></span> Caution: Incomplete Data`;
+        title.textContent = "Data Quality: Caution";
+      }
+
+      summary.textContent = trust.summary;
+
+      if (trust.trust_warnings && trust.trust_warnings.length > 0) {
+        warningsCont.classList.remove('hidden');
+        warningsList.innerHTML = trust.trust_warnings.map(w => `<li>${w}</li>`).join('');
+      }
+    }
+
+    function renderMorningBrief(brief) {
+      if (brief.error) return;
+      document.getElementById('nav-date').textContent = `Yesterday: ${brief.yesterday_date}`;
+      document.getElementById('brief-headline').textContent = brief.headline;
+      document.getElementById('brief-takeaway').textContent = brief.takeaway;
+
+      const y = brief.yesterday_metrics;
+      const ch = brief.change_pct;
+
+      document.getElementById('stat-total').textContent = `${y.total_pct}%`;
+      formatDiff('stat-total-diff', ch.total);
+
+      document.getElementById('stat-org').textContent = `${y.organic_pct}%`;
+      formatDiff('stat-org-diff', ch.organic);
+
+      document.getElementById('stat-spons').textContent = `${y.sponsored_pct}%`;
+      formatDiff('stat-spons-diff', ch.sponsored);
+    }
+
+    function formatDiff(elemId, val) {
+      const el = document.getElementById(elemId);
+      if (val > 0) {
+        el.className = "text-[11px] font-semibold text-emerald-400 mt-0.5";
+        el.textContent = `+${val}% vs base`;
+      } else if (val < 0) {
+        el.className = "text-[11px] font-semibold text-rose-400 mt-0.5";
+        el.textContent = `${val}% vs base`;
+      } else {
+        el.className = "text-[11px] font-semibold text-slate-300 mt-0.5";
+        el.textContent = `0.0% vs base`;
+      }
+    }
+
+    function renderTrendChart(trend) {
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      const labels = trend.map(d => d.day.slice(5)); // '11-01'
+      const orgData = trend.map(d => d.organic_pct);
+      const sponsData = trend.map(d => d.sponsored_pct);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Owned (Organic) %',
+              data: orgData,
+              backgroundColor: '#10b981',
+              stack: 'Stack 0',
+            },
+            {
+              label: 'Rented (Sponsored) %',
+              data: sponsData,
+              backgroundColor: '#0ea5e9',
+              stack: 'Stack 0',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                footer: (items) => {
+                  let sum = 0;
+                  items.forEach(i => sum += i.raw);
+                  return `Total Weighted Share: ${sum.toFixed(2)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: { callback: v => v + '%' },
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderLostGround(lost) {
+      const tbody = document.getElementById('lost-ground-tbody');
+      const countBadge = document.getElementById('lost-ground-count');
+      countBadge.textContent = `${lost.length} Alert Slices`;
+
+      if (!lost.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400">No lost ground detected across top-8 slots.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lost.map(item => {
+        let causeBadge = '';
+        if (item.root_cause === 'Stockout') {
+          causeBadge = `<span class="badge-stockout px-2 py-0.5 rounded text-[11px] font-semibold">Stockout</span>`;
+        } else if (item.root_cause === 'Competitor Push') {
+          causeBadge = `<span class="badge-competitor px-2 py-0.5 rounded text-[11px] font-semibold">Competitor Push</span>`;
+        } else {
+          causeBadge = `<span class="badge-sponsored px-2 py-0.5 rounded text-[11px] font-semibold">Ad Spend Drop</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${item.keyword}</td>
+            <td class="py-2.5 px-3">${item.store_name} <span class="text-slate-400">(${item.city})</span></td>
+            <td class="py-2.5 px-3 text-center font-bold text-rose-600">-${item.slots_lost}</td>
+            <td class="py-2.5 px-3">${causeBadge}</td>
+            <td class="py-2.5 px-3 text-slate-600">${item.detail}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStockouts(oos) {
+      const container = document.getElementById('stockout-list');
+      const countBadge = document.getElementById('stockout-count');
+      countBadge.textContent = `${oos.length} Active`;
+
+      if (!oos.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">All Peakfuel SKUs are currently in stock.</p>`;
+        return;
+      }
+
+      container.innerHTML = oos.map(item => `
+        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-bold text-slate-900">${item.title}</div>
+            <div class="text-slate-500 mt-0.5">${item.store_name} (${item.city}) · <span class="text-rose-600 font-semibold">OOS since ${item.since_date}</span> (${item.days_affected}d)</div>
+          </div>
+          <span class="badge-stockout px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">${item.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderCompetitorWatch(comp) {
+      const container = document.getElementById('competitor-list');
+      if (!comp.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No aggressive competitor push detected.</p>`;
+        return;
+      }
+
+      container.innerHTML = comp.map(item => `
+        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1 text-xs">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-slate-900 text-sm">${item.brand} <span class="text-xs font-normal text-slate-500">in ${item.city}</span></div>
+            <span class="font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded text-xs">+${item.net_slots_gained} First-Screen Slots</span>
+          </div>
+          <div class="text-slate-600">Surge began around: <span class="font-semibold text-slate-800">${item.surge_started_on}</span></div>
+          <div class="text-slate-500 text-[11px] truncate">Targeting: ${item.affected_keywords.join(', ')}</div>
+        </div>
+      `).join('');
+    }
+
+    async function handleAskSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ask-input');
+      const question = input.value.trim();
+      if (!question) return;
+      await askQuestion(question);
+    }
+
+    async function askQuestion(question) {
+      const input = document.getElementById('ask-input');
+      const btn = document.getElementById('ask-btn');
+      const container = document.getElementById('ask-response-container');
+      const answerText = document.getElementById('ask-answer-text');
+      const methodBadge = document.getElementById('ask-method-badge');
+      const sqlText = document.getElementById('ask-sql-text');
+      const jsonText = document.getElementById('ask-json-text');
+
+      input.value = question;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin mr-1">⏳</span> Thinking...`;
+
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+
+        container.classList.remove('hidden');
+        answerText.textContent = data.answer;
+        methodBadge.textContent = data.method;
+        sqlText.textContent = data.sql_query || "N/A";
+        jsonText.textContent = JSON.stringify(data.query_results || [], null, 2);
+      } catch (err) {
+        console.error("Ask error:", err);
+        container.classList.remove('hidden');
+        answerText.textContent = "Error communicating with AI assistant.";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Ask</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
+      }
+    }
+
+    // Auto-load on page start
+    window.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>
